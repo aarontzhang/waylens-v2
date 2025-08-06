@@ -7,7 +7,7 @@ import { Navigation } from "@/components/navigation"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Fleet Safety Center",
+  title: "Fleet Dashboard",
   description: "Monitor and manage fleet driver safety",
     generator: 'v0.dev'
 }
@@ -20,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <div className="flex min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-gray-100">
           <Navigation />
           <main className="flex-1">{children}</main>
         </div>
