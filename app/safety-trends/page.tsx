@@ -5,172 +5,232 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { BarChart3, TrendingUp, TrendingDown, AlertTriangle, Phone, Car, Shield, ChevronRight, Filter, Calendar, Target } from "lucide-react"
+import { BarChart3, TrendingUp, TrendingDown, AlertTriangle, Phone, Car, Shield, ChevronRight, Filter, Calendar, Target, Users } from "lucide-react"
 import { useState } from "react"
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 
-// Mock data for safety trends over time
-const safetyTrendsData = [
-  {
-    eventType: "Cell Phone Use",
-    riskLevel: "critical",
-    currentWeek: 45,
-    previousWeek: 32,
-    change: "+40.6%",
-    trend: "up",
-    icon: Phone,
+// Event types and their icons for the table columns
+const eventTypes = [
+  { key: "hardBraking", label: "Hard Braking", icon: Car, color: "text-orange-600" },
+  { key: "stopSignViolation", label: "Stop Sign Violation", icon: AlertTriangle, color: "text-red-600" },
+  { key: "seatbeltViolation", label: "Seatbelt Violation", icon: Shield, color: "text-amber-600" },
+  { key: "cellPhoneViolation", label: "Cell Phone Violation", icon: Phone, color: "text-red-600" },
+  { key: "speeding", label: "Speeding", icon: Car, color: "text-yellow-600" },
+  { key: "laneDeparture", label: "Lane Departure", icon: Car, color: "text-blue-600" },
+  { key: "closeFollowing", label: "Close Following", icon: Car, color: "text-purple-600" },
+  { key: "distractedDriving", label: "Distracted Driving", icon: AlertTriangle, color: "text-red-600" },
+]
+
+// Mock data for all groups with detailed event trends
+const allGroups = [
+  { 
+    name: "Group 1", 
+    overallScore: 89, 
+    trend: "up", 
+    improvement: "+3", 
+    isOutlier: false,
+    driverCount: 12,
+    // Event trends (percentage change from previous period)
+    hardBraking: -8,
+    stopSignViolation: -2,
+    seatbeltViolation: +5,
+    cellPhoneViolation: -12,
+    speeding: -6,
+    laneDeparture: -3,
+    closeFollowing: -9,
+    distractedDriving: -7,
+    // Most improved and concerning areas
+    mostImproved: "Hard Braking",
+    mostConcerning: "Seatbelt Violation",
+    totalEvents: 45,
+    criticalEvents: 2,
+    lastUpdate: "2 hours ago"
+  },
+  { 
+    name: "Group 2", 
+    overallScore: 91, 
+    trend: "up", 
+    improvement: "+5", 
     isOutlier: true,
-    monthlyData: [
-      { month: "Jan", events: 28, warnings: 85, effectiveness: 67 },
-      { month: "Feb", events: 32, warnings: 92, effectiveness: 65 },
-      { month: "Mar", events: 35, warnings: 98, effectiveness: 64 },
-      { month: "Apr", events: 38, warnings: 105, effectiveness: 64 },
-      { month: "May", events: 42, warnings: 112, effectiveness: 62 },
-      { month: "Jun", events: 45, warnings: 120, effectiveness: 62 },
-    ],
-    regionBreakdown: [
-      { region: "North", events: 12, percentage: 26.7 },
-      { region: "South", events: 8, percentage: 17.8 },
-      { region: "East", events: 15, percentage: 33.3 },
-      { region: "West", events: 6, percentage: 13.3 },
-      { region: "Central", events: 4, percentage: 8.9 },
-    ]
+    driverCount: 15,
+    hardBraking: -15,
+    stopSignViolation: -8,
+    seatbeltViolation: -3,
+    cellPhoneViolation: -18,
+    speeding: -12,
+    laneDeparture: -7,
+    closeFollowing: -14,
+    distractedDriving: -11,
+    mostImproved: "Cell Phone Violation",
+    mostConcerning: "Lane Departure",
+    totalEvents: 38,
+    criticalEvents: 1,
+    lastUpdate: "1 hour ago"
   },
-  {
-    eventType: "Close Following",
-    riskLevel: "high",
-    currentWeek: 28,
-    previousWeek: 35,
-    change: "-20.0%",
-    trend: "down",
-    icon: Car,
+  { 
+    name: "Group 3", 
+    overallScore: 85, 
+    trend: "down", 
+    regression: "-2", 
     isOutlier: false,
-    monthlyData: [
-      { month: "Jan", events: 40, warnings: 95, effectiveness: 58 },
-      { month: "Feb", events: 38, warnings: 92, effectiveness: 59 },
-      { month: "Mar", events: 35, warnings: 88, effectiveness: 60 },
-      { month: "Apr", events: 32, warnings: 85, effectiveness: 62 },
-      { month: "May", events: 30, warnings: 82, effectiveness: 63 },
-      { month: "Jun", events: 28, warnings: 78, effectiveness: 64 },
-    ],
-    regionBreakdown: [
-      { region: "North", events: 6, percentage: 21.4 },
-      { region: "South", events: 8, percentage: 28.6 },
-      { region: "East", events: 5, percentage: 17.9 },
-      { region: "West", events: 4, percentage: 14.3 },
-      { region: "Central", events: 5, percentage: 17.9 },
-    ]
+    driverCount: 10,
+    hardBraking: +12,
+    stopSignViolation: +3,
+    seatbeltViolation: +8,
+    cellPhoneViolation: +15,
+    speeding: +6,
+    laneDeparture: +9,
+    closeFollowing: +4,
+    distractedDriving: +11,
+    mostImproved: "Close Following",
+    mostConcerning: "Cell Phone Violation",
+    totalEvents: 67,
+    criticalEvents: 4,
+    lastUpdate: "3 hours ago"
   },
-  {
-    eventType: "Seatbelt Violation",
-    riskLevel: "medium",
-    currentWeek: 15,
-    previousWeek: 12,
-    change: "+25.0%",
-    trend: "up",
-    icon: Shield,
-    isOutlier: true,
-    monthlyData: [
-      { month: "Jan", events: 8, warnings: 25, effectiveness: 68 },
-      { month: "Feb", events: 10, warnings: 28, effectiveness: 64 },
-      { month: "Mar", events: 12, warnings: 32, effectiveness: 62 },
-      { month: "Apr", events: 11, warnings: 30, effectiveness: 63 },
-      { month: "May", events: 13, warnings: 35, effectiveness: 63 },
-      { month: "Jun", events: 15, warnings: 38, effectiveness: 61 },
-    ],
-    regionBreakdown: [
-      { region: "North", events: 3, percentage: 20.0 },
-      { region: "South", events: 4, percentage: 26.7 },
-      { region: "East", events: 2, percentage: 13.3 },
-      { region: "West", events: 3, percentage: 20.0 },
-      { region: "Central", events: 3, percentage: 20.0 },
-    ]
-  },
-  {
-    eventType: "Lane Departure",
-    riskLevel: "high",
-    currentWeek: 22,
-    previousWeek: 18,
-    change: "+22.2%",
-    trend: "up",
-    icon: Car,
+  { 
+    name: "Group 4", 
+    overallScore: 88, 
+    trend: "up", 
+    improvement: "+1", 
     isOutlier: false,
-    monthlyData: [
-      { month: "Jan", events: 15, warnings: 45, effectiveness: 67 },
-      { month: "Feb", events: 16, warnings: 48, effectiveness: 67 },
-      { month: "Mar", events: 17, warnings: 50, effectiveness: 66 },
-      { month: "Apr", events: 19, warnings: 52, effectiveness: 63 },
-      { month: "May", events: 20, warnings: 55, effectiveness: 64 },
-      { month: "Jun", events: 22, warnings: 58, effectiveness: 62 },
-    ],
-    regionBreakdown: [
-      { region: "North", events: 5, percentage: 22.7 },
-      { region: "South", events: 6, percentage: 27.3 },
-      { region: "East", events: 4, percentage: 18.2 },
-      { region: "West", events: 3, percentage: 13.6 },
-      { region: "Central", events: 4, percentage: 18.2 },
-    ]
+    driverCount: 13,
+    hardBraking: -4,
+    stopSignViolation: -1,
+    seatbeltViolation: +2,
+    cellPhoneViolation: -6,
+    speeding: -3,
+    laneDeparture: -5,
+    closeFollowing: -2,
+    distractedDriving: -8,
+    mostImproved: "Distracted Driving",
+    mostConcerning: "Seatbelt Violation",
+    totalEvents: 52,
+    criticalEvents: 2,
+    lastUpdate: "4 hours ago"
   },
-  {
-    eventType: "Hard Braking",
-    riskLevel: "medium",
-    currentWeek: 38,
-    previousWeek: 42,
-    change: "-9.5%",
-    trend: "down",
-    icon: Car,
+  { 
+    name: "Group 5", 
+    overallScore: 86, 
+    trend: "stable", 
+    improvement: "0", 
     isOutlier: false,
-    monthlyData: [
-      { month: "Jan", events: 45, warnings: 120, effectiveness: 62 },
-      { month: "Feb", events: 42, warnings: 115, effectiveness: 63 },
-      { month: "Mar", events: 40, warnings: 110, effectiveness: 64 },
-      { month: "Apr", events: 38, warnings: 105, effectiveness: 64 },
-      { month: "May", events: 40, warnings: 108, effectiveness: 63 },
-      { month: "Jun", events: 38, warnings: 102, effectiveness: 63 },
-    ],
-    regionBreakdown: [
-      { region: "North", events: 8, percentage: 21.1 },
-      { region: "South", events: 10, percentage: 26.3 },
-      { region: "East", events: 7, percentage: 18.4 },
-      { region: "West", events: 6, percentage: 15.8 },
-      { region: "Central", events: 7, percentage: 18.4 },
-    ]
+    driverCount: 11,
+    hardBraking: +3,
+    stopSignViolation: -2,
+    seatbeltViolation: +1,
+    cellPhoneViolation: +4,
+    speeding: -1,
+    laneDeparture: +2,
+    closeFollowing: +5,
+    distractedDriving: +3,
+    mostImproved: "Stop Sign Violation",
+    mostConcerning: "Close Following",
+    totalEvents: 58,
+    criticalEvents: 3,
+    lastUpdate: "5 hours ago"
+  },
+  { 
+    name: "Fleet Average", 
+    overallScore: 87, 
+    trend: "up", 
+    improvement: "+1", 
+    isOutlier: false,
+    driverCount: 61,
+    hardBraking: -2,
+    stopSignViolation: -2,
+    seatbeltViolation: +3,
+    cellPhoneViolation: -5,
+    speeding: -3,
+    laneDeparture: -1,
+    closeFollowing: -3,
+    distractedDriving: -4,
+    mostImproved: "Cell Phone Violation",
+    mostConcerning: "Seatbelt Violation",
+    totalEvents: 260,
+    criticalEvents: 12,
+    lastUpdate: "1 hour ago"
   },
 ]
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8']
-
 export default function SafetyTrendsPage() {
   const router = useRouter()
-  const [selectedEventType, setSelectedEventType] = useState("all")
-  const [selectedRegion, setSelectedRegion] = useState("all")
+  const [filter, setFilter] = useState("worst") // worst, best, outliers, all
+  const [selectedTimePeriod, setSelectedTimePeriod] = useState("7d") // 24h, 7d, 30d, 90d, 1y
+  const [searchQuery, setSearchQuery] = useState("") // Search query for groups
 
-  const getFilteredTrends = () => {
-    let filtered = safetyTrendsData
+  const getFilteredGroups = () => {
+    let filtered = allGroups
     
-    if (selectedEventType !== "all") {
-      filtered = filtered.filter(trend => trend.eventType === selectedEventType)
+    // Apply search filter first
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(group => 
+        group.name.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    }
+    
+    // Apply sorting
+    if (filter === "best") {
+      filtered = filtered.sort((a, b) => b.overallScore - a.overallScore)
+    } else if (filter === "worst") {
+      filtered = filtered.sort((a, b) => a.overallScore - b.overallScore)
+    } else if (filter === "outliers") {
+      filtered = filtered.filter(group => group.isOutlier)
     }
     
     return filtered
   }
 
-  const filteredTrends = getFilteredTrends()
-  const totalEvents = safetyTrendsData.reduce((sum, trend) => sum + trend.currentWeek, 0)
-  const totalChange = safetyTrendsData.reduce((sum, trend) => {
-    const change = parseFloat(trend.change.replace('%', ''))
-    return sum + change
-  }, 0)
-  const criticalEvents = safetyTrendsData.filter(trend => trend.riskLevel === "critical").reduce((sum, trend) => sum + trend.currentWeek, 0)
-  const improvingTrends = safetyTrendsData.filter(trend => trend.trend === "down").length
+  const filteredGroups = getFilteredGroups()
+
+  // Function to get score color based on value
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return "text-green-600"
+    if (score >= 80) return "text-blue-600"
+    if (score >= 70) return "text-yellow-600"
+    return "text-red-600"
+  }
+
+  // Function to get score background color based on value
+  const getScoreBgColor = (score: number) => {
+    if (score >= 90) return "bg-green-50 text-green-700 border-green-200"
+    if (score >= 80) return "bg-blue-50 text-blue-700 border-blue-200"
+    if (score >= 70) return "bg-yellow-50 text-yellow-700 border-yellow-200"
+    return "bg-red-50 text-red-700 border-red-200"
+  }
+
+  // Function to get trend color and icon
+  const getTrendDisplay = (trend: string, value: number) => {
+    if (trend === "up") {
+      return {
+        color: "text-green-600",
+        bgColor: "bg-green-100",
+        icon: TrendingUp,
+        prefix: value > 0 ? "+" : ""
+      }
+    } else if (trend === "down") {
+      return {
+        color: "text-red-600",
+        bgColor: "bg-red-100",
+        icon: TrendingDown,
+        prefix: value > 0 ? "+" : ""
+      }
+    } else {
+      return {
+        color: "text-slate-600",
+        bgColor: "bg-slate-100",
+        icon: BarChart3,
+        prefix: ""
+      }
+    }
+  }
 
   return (
     <div className="p-6 bg-slate-50 min-h-screen">
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900 mb-2">Safety & Risk Trending</h1>
-            <p className="text-slate-600">Comprehensive safety event analysis and trend monitoring</p>
+            <h1 className="text-2xl font-semibold text-slate-900 mb-2">Safety Trends</h1>
+            <p className="text-slate-600">Group-based safety performance trends and analysis</p>
           </div>
           <Button 
             variant="outline" 
@@ -183,262 +243,244 @@ export default function SafetyTrendsPage() {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Total Events</p>
-                <p className="text-2xl font-bold text-slate-700">{totalEvents}</p>
-              </div>
-              <div className="p-2 bg-slate-50 rounded-lg">
-                <BarChart3 className="h-5 w-5 text-slate-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Critical Events</p>
-                <p className="text-2xl font-bold text-red-700">{criticalEvents}</p>
-              </div>
-              <div className="p-2 bg-red-50 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Overall Change</p>
-                <p className={`text-2xl font-bold ${totalChange > 0 ? 'text-red-700' : 'text-green-700'}`}>
-                  {totalChange > 0 ? '+' : ''}{totalChange.toFixed(1)}%
-                </p>
-              </div>
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Improving Trends</p>
-                <p className="text-2xl font-bold text-green-700">{improvingTrends}</p>
-              </div>
-              <div className="p-2 bg-green-50 rounded-lg">
-                <TrendingDown className="h-5 w-5 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      
 
       {/* Filters */}
       <Card className="mb-6 border border-slate-200 shadow-sm">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+            {/* Filter Section Header */}
             <div className="flex items-center space-x-2">
               <div className="p-2 bg-slate-100 rounded-lg">
                 <Filter className="h-4 w-4 text-slate-600" />
               </div>
-              <span className="text-sm font-medium text-slate-700">Filter Trends</span>
+              <span className="text-sm font-medium text-slate-700">Filter Groups</span>
             </div>
             
             <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-6">
+              {/* Sort Filter */}
               <div className="flex items-center space-x-3">
-                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Event Type:</label>
-                <Select value={selectedEventType} onValueChange={setSelectedEventType}>
-                  <SelectTrigger className="w-48 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
-                    <SelectValue />
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Sort by score:</label>
+                <button
+                  onClick={() => setFilter(filter === "worst" ? "best" : "worst")}
+                  className="p-2 hover:bg-slate-100 rounded-md transition-colors duration-200"
+                >
+                  {filter === "worst" ? (
+                    <TrendingDown className="h-5 w-5 text-red-600" />
+                  ) : (
+                    <TrendingUp className="h-5 w-5 text-green-600" />
+                  )}
+                </button>
+              </div>
+
+              {/* Search Filter */}
+              <div className="flex items-center space-x-3">
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Search:</label>
+                <div className="relative w-48">
+                  <input
+                    type="text"
+                    placeholder="Search groups..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-3 pr-10 py-2 h-9 border border-slate-300 rounded-md text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Time Period Filter */}
+              <div className="flex items-center space-x-3">
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Time Period:</label>
+                <Select value={selectedTimePeriod} onValueChange={setSelectedTimePeriod}>
+                  <SelectTrigger className="w-32 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
+                    <SelectValue placeholder="Select time period" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Event Types</SelectItem>
-                    <SelectItem value="Cell Phone Use">Cell Phone Use</SelectItem>
-                    <SelectItem value="Close Following">Close Following</SelectItem>
-                    <SelectItem value="Seatbelt Violation">Seatbelt Violation</SelectItem>
-                    <SelectItem value="Lane Departure">Lane Departure</SelectItem>
-                    <SelectItem value="Hard Braking">Hard Braking</SelectItem>
+                    <SelectItem value="24h">Last 24h</SelectItem>
+                    <SelectItem value="7d">Last 7 days</SelectItem>
+                    <SelectItem value="30d">Last 30 days</SelectItem>
+                    <SelectItem value="90d">Last 90 days</SelectItem>
+                    <SelectItem value="1y">Last year</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
+              {/* Outlier Filter */}
               <div className="flex items-center space-x-3">
-                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Region:</label>
-                <Select value={selectedRegion} onValueChange={setSelectedRegion}>
-                  <SelectTrigger className="w-40 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Regions</SelectItem>
-                    <SelectItem value="North">North</SelectItem>
-                    <SelectItem value="South">South</SelectItem>
-                    <SelectItem value="East">East</SelectItem>
-                    <SelectItem value="West">West</SelectItem>
-                    <SelectItem value="Central">Central</SelectItem>
-                  </SelectContent>
-                </Select>
+                <button
+                  onClick={() => setFilter(filter === "outliers" ? "all" : "outliers")}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-200 ${
+                    filter === "outliers" 
+                      ? "bg-orange-100 text-orange-700 border border-orange-300" 
+                      : "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
+                  }`}
+                >
+                  {filter === "outliers" ? "Hide Outliers" : "Show Outliers"}
+                </button>
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Trend Analysis */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredTrends.map((trend) => {
-          const Icon = trend.icon
-          return (
-            <Card key={trend.eventType} className="border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="pb-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 bg-slate-100 rounded-lg">
-                      <Icon className="h-5 w-5 text-slate-600" />
+      {/* Group Safety Trends - Single Card with Fixed Headers */}
+      <Card className="border border-slate-200 shadow-sm">
+        <CardContent className="p-0">
+          {/* Fixed Headers */}
+          <div className="sticky top-0 bg-white border-b border-slate-200 z-10">
+            <div className="flex items-center p-4 bg-slate-50">
+              {/* Group Info Header */}
+              <div className="flex items-center space-x-6 w-80">
+                <div className="w-16 text-center">
+                  <span className="text-sm font-medium text-slate-700">Rank</span>
+                </div>
+                <div className="flex-1">
+                  <span className="text-sm font-medium text-slate-700">Group</span>
+                </div>
+              </div>
+
+              {/* Overall Score Header */}
+              <div className="w-24 text-center">
+                <span className="text-sm font-medium text-slate-700">Overall</span>
+              </div>
+
+              {/* Event Type Headers */}
+              <div className="flex items-center space-x-4 flex-1">
+                {eventTypes.map((event) => (
+                  <div key={event.key} className="flex flex-col items-center space-y-2 w-24">
+                    <div className="p-2 rounded-lg bg-slate-100">
+                      <event.icon className={`h-4 w-4 ${event.color}`} />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-slate-900">{trend.eventType}</h3>
-                      <p className="text-sm text-slate-500">Weekly trend analysis</p>
+                    <span className="text-xs text-slate-600 text-center leading-tight">
+                      {event.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action Header */}
+              <div className="w-24 text-center">
+                <span className="text-sm font-medium text-slate-700">Action</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Group Rows */}
+          <div className="max-h-96 overflow-y-auto">
+            {filteredGroups.map((group, index) => (
+              <div 
+                key={group.name} 
+                className={`flex items-center p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors duration-200 ${
+                  index % 2 === 0 ? 'bg-white' : 'bg-slate-50'
+                }`}
+              >
+                {/* Group Info */}
+                <div className="flex items-center space-x-6 w-80">
+                  <div className="w-16 text-center">
+                    <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mx-auto">
+                      <span className="text-sm font-bold text-slate-700">#{index + 1}</span>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge
-                      variant={
-                        trend.riskLevel === "critical" ? "destructive" :
-                        trend.riskLevel === "high" ? "default" : "secondary"
-                      }
-                      className={`text-xs px-2 py-1 font-medium ${
-                        trend.riskLevel === "critical" ? "bg-red-100 text-red-700 border-red-200" :
-                        trend.riskLevel === "high" ? "bg-orange-100 text-orange-700 border-orange-200" : "bg-blue-100 text-blue-700 border-blue-200"
-                      }`}
-                    >
-                      {trend.riskLevel}
-                    </Badge>
-                    {trend.isOutlier && (
-                      <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 bg-orange-50 px-2 py-1 font-medium">
-                        Outlier
-                      </Badge>
-                    )}
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2">
+                      <h3 className="font-medium text-slate-900">{group.name}</h3>
+                      {group.isOutlier && (
+                        <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 bg-orange-50 px-1 py-0.5">
+                          Outlier
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-500">{group.driverCount} drivers • {group.totalEvents} events</span>
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="space-y-4">
-                  {/* Current vs Previous Week */}
-                  <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                    <div>
-                      <p className="text-sm text-slate-600">Current Week</p>
-                      <p className="text-lg font-semibold text-slate-900">{trend.currentWeek} events</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-slate-600">Previous Week</p>
-                      <p className="text-lg font-semibold text-slate-900">{trend.previousWeek} events</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm text-slate-600">Change</p>
-                      <div className="flex items-center space-x-1">
-                        {trend.trend === "up" ? (
-                          <TrendingUp className="h-4 w-4 text-red-600" />
-                        ) : (
-                          <TrendingDown className="h-4 w-4 text-green-600" />
-                        )}
-                        <span className={`text-sm font-medium ${
-                          trend.trend === "up" ? "text-red-600" : "text-green-600"
-                        }`}>
-                          {trend.change}
-                        </span>
+
+                {/* Overall Score */}
+                <div className="w-24 text-center">
+                  <Badge 
+                    variant="outline"
+                    className={`text-lg px-3 py-1 font-bold border-2 ${getScoreBgColor(group.overallScore)}`}
+                  >
+                    {group.overallScore}
+                  </Badge>
+                </div>
+
+                {/* Event Trends */}
+                <div className="flex items-center space-x-4 flex-1">
+                  {eventTypes.map((event) => {
+                    const trendValue = group[event.key as keyof typeof group] as number
+                    const trendDisplay = getTrendDisplay(trendValue > 0 ? "up" : "down", trendValue)
+                    const Icon = trendDisplay.icon
+                    
+                    return (
+                      <div key={event.key} className="w-24 text-center">
+                        <div className="flex items-center justify-center space-x-1">
+                          <div className={`p-1 rounded-md ${trendDisplay.bgColor}`}>
+                            <Icon className={`h-3 w-3 ${trendDisplay.color}`} />
+                          </div>
+                          <span className={`text-sm font-medium ${trendDisplay.color}`}>
+                            {trendDisplay.prefix}{trendValue}%
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    )
+                  })}
+                </div>
 
-                  {/* Monthly Trend Chart */}
-                  <div>
-                    <h4 className="text-sm font-medium text-slate-700 mb-2">6-Month Trend</h4>
-                    <div className="h-32">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={trend.monthlyData}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                          <XAxis dataKey="month" stroke="#64748b" fontSize={10} />
-                          <YAxis stroke="#64748b" fontSize={10} />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: 'white', 
-                              border: '1px solid #e2e8f0',
-                              borderRadius: '8px'
-                            }}
-                          />
-                          <Line 
-                            type="monotone" 
-                            dataKey="events" 
-                            stroke={trend.trend === "up" ? "#dc2626" : "#16a34a"} 
-                            strokeWidth={2}
-                            dot={{ fill: trend.trend === "up" ? "#dc2626" : "#16a34a" }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  {/* Regional Breakdown */}
-                  <div>
-                    <h4 className="text-sm font-medium text-slate-700 mb-2">Regional Distribution</h4>
-                    <div className="h-32">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={trend.regionBreakdown}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            label={({ region, percentage }) => `${region} ${percentage}%`}
-                            outerRadius={40}
-                            fill="#8884d8"
-                            dataKey="events"
-                          >
-                            {trend.regionBreakdown.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                          </Pie>
-                          <Tooltip />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </div>
-
-                  {/* Action Button */}
+                {/* Action Button */}
+                <div className="w-24 text-center">
                   <Button 
                     variant="outline" 
-                    size="sm" 
-                    className="w-full border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400"
+                    size="sm"
+                    className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-300"
+                    onClick={() => router.push(`/driver-scoreboard?group=${group.name.toLowerCase().replace(' ', '-')}`)}
                   >
-                    View Detailed Analysis <ChevronRight className="h-4 w-4 ml-2" />
+                    View Drivers <ChevronRight className="h-3 w-3 ml-1" />
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
+              </div>
+            ))}
+          </div>
 
-      {filteredTrends.length === 0 && (
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-8 text-center">
-            <BarChart3 className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-slate-900 mb-2">No trends found</h3>
-            <p className="text-slate-600">Try adjusting your filters to see more results.</p>
-          </CardContent>
-        </Card>
-      )}
+          {filteredGroups.length === 0 && (
+            <div className="p-8 text-center">
+              <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-slate-900 mb-2">No groups found</h3>
+              <p className="text-slate-600">Try adjusting your filters to see more results.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Legend */}
+      <Card className="mt-6 border border-slate-200 shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex flex-wrap items-center space-x-6 text-sm">
+            <div className="flex items-center space-x-2">
+              <span className="font-medium text-slate-700">Trend Legend:</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+              <span className="text-slate-600">Improving (Negative %)</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+              <span className="text-slate-600">Worsening (Positive %)</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-slate-300 rounded-full"></div>
+              <span className="text-slate-600">Stable (0%)</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-orange-300 rounded-full"></div>
+              <span className="text-slate-600">Outlier Groups</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 } 

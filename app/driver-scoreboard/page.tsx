@@ -5,11 +5,23 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Users, Award, AlertCircle, TrendingUp, TrendingDown, ChevronRight, Calendar, Filter, BarChart3, Target } from "lucide-react"
-import { useState } from "react"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
-// Mock data for all drivers with performance over time
+import { Users, Award, AlertCircle, TrendingUp, TrendingDown, ChevronRight, Calendar, Filter, BarChart3, Target, Car, Phone, Shield, AlertTriangle } from "lucide-react"
+import { useState } from "react"
+
+// Event types and their icons for the table columns
+const eventTypes = [
+  { key: "hardBraking", label: "Hard Braking", icon: Car, color: "text-orange-600" },
+  { key: "stopSignViolation", label: "Stop Sign Violation", icon: AlertTriangle, color: "text-red-600" },
+  { key: "seatbeltViolation", label: "Seatbelt Violation", icon: Shield, color: "text-amber-600" },
+  { key: "cellPhoneViolation", label: "Cell Phone Violation", icon: Phone, color: "text-red-600" },
+  { key: "speeding", label: "Speeding", icon: Car, color: "text-yellow-600" },
+  { key: "laneDeparture", label: "Lane Departure", icon: Car, color: "text-blue-600" },
+  { key: "closeFollowing", label: "Close Following", icon: Car, color: "text-purple-600" },
+  { key: "distractedDriving", label: "Distracted Driving", icon: AlertTriangle, color: "text-red-600" },
+]
+
+// Mock data for all drivers with detailed event scores
 const allDrivers = [
   { 
     name: "Sarah Johnson", 
@@ -17,18 +29,20 @@ const allDrivers = [
     trend: "up", 
     improvement: "+5", 
     isOutlier: true,
-    region: "North",
+    group: "Group 1",
+    // Event scores (contributing factors to overall score)
+    hardBraking: 95,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 100,
+    speeding: 98,
+    laneDeparture: 100,
+    closeFollowing: 95,
+    distractedDriving: 100,
+
     totalEvents: 3,
     criticalEvents: 0,
-    lastEvent: "2 weeks ago",
-    performanceHistory: [
-      { month: "Jan", score: 85 },
-      { month: "Feb", score: 88 },
-      { month: "Mar", score: 92 },
-      { month: "Apr", score: 95 },
-      { month: "May", score: 97 },
-      { month: "Jun", score: 98 },
-    ]
+    lastEvent: "2 weeks ago"
   },
   { 
     name: "Mike Chen", 
@@ -36,18 +50,18 @@ const allDrivers = [
     trend: "up", 
     improvement: "+3", 
     isOutlier: false,
-    region: "South",
+    group: "Group 2",
+    hardBraking: 88,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 100,
+    speeding: 95,
+    laneDeparture: 100,
+    closeFollowing: 92,
+    distractedDriving: 100,
     totalEvents: 5,
     criticalEvents: 1,
-    lastEvent: "1 week ago",
-    performanceHistory: [
-      { month: "Jan", score: 82 },
-      { month: "Feb", score: 85 },
-      { month: "Mar", score: 88 },
-      { month: "Apr", score: 90 },
-      { month: "May", score: 93 },
-      { month: "Jun", score: 95 },
-    ]
+    lastEvent: "1 week ago"
   },
   { 
     name: "David Wilson", 
@@ -55,18 +69,18 @@ const allDrivers = [
     trend: "stable", 
     improvement: "0", 
     isOutlier: false,
-    region: "East",
+    group: "Group 3",
+    hardBraking: 90,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 95,
+    speeding: 88,
+    laneDeparture: 100,
+    closeFollowing: 90,
+    distractedDriving: 100,
     totalEvents: 7,
     criticalEvents: 0,
-    lastEvent: "3 weeks ago",
-    performanceHistory: [
-      { month: "Jan", score: 90 },
-      { month: "Feb", score: 91 },
-      { month: "Mar", score: 92 },
-      { month: "Apr", score: 92 },
-      { month: "May", score: 92 },
-      { month: "Jun", score: 92 },
-    ]
+    lastEvent: "3 weeks ago"
   },
   { 
     name: "Emily Davis", 
@@ -74,18 +88,18 @@ const allDrivers = [
     trend: "up", 
     improvement: "+2", 
     isOutlier: false,
-    region: "West",
+    group: "Group 4",
+    hardBraking: 85,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 100,
+    speeding: 92,
+    laneDeparture: 95,
+    closeFollowing: 88,
+    distractedDriving: 100,
     totalEvents: 4,
     criticalEvents: 0,
-    lastEvent: "1 month ago",
-    performanceHistory: [
-      { month: "Jan", score: 85 },
-      { month: "Feb", score: 87 },
-      { month: "Mar", score: 88 },
-      { month: "Apr", score: 89 },
-      { month: "May", score: 89 },
-      { month: "Jun", score: 90 },
-    ]
+    lastEvent: "1 month ago"
   },
   { 
     name: "James Miller", 
@@ -93,18 +107,18 @@ const allDrivers = [
     trend: "down", 
     improvement: "-1", 
     isOutlier: false,
-    region: "Central",
+    group: "Group 5",
+    hardBraking: 82,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 100,
+    speeding: 85,
+    laneDeparture: 90,
+    closeFollowing: 85,
+    distractedDriving: 100,
     totalEvents: 8,
     criticalEvents: 1,
-    lastEvent: "2 weeks ago",
-    performanceHistory: [
-      { month: "Jan", score: 90 },
-      { month: "Feb", score: 89 },
-      { month: "Mar", score: 88 },
-      { month: "Apr", score: 88 },
-      { month: "May", score: 89 },
-      { month: "Jun", score: 88 },
-    ]
+    lastEvent: "2 weeks ago"
   },
   { 
     name: "Jennifer Lee", 
@@ -112,18 +126,18 @@ const allDrivers = [
     trend: "up", 
     improvement: "+4", 
     isOutlier: false,
-    region: "North",
+    group: "Group 1",
+    hardBraking: 88,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 95,
+    speeding: 80,
+    laneDeparture: 95,
+    closeFollowing: 90,
+    distractedDriving: 100,
     totalEvents: 6,
     criticalEvents: 0,
-    lastEvent: "1 week ago",
-    performanceHistory: [
-      { month: "Jan", score: 80 },
-      { month: "Feb", score: 82 },
-      { month: "Mar", score: 85 },
-      { month: "Apr", score: 86 },
-      { month: "May", score: 87 },
-      { month: "Jun", score: 87 },
-    ]
+    lastEvent: "1 week ago"
   },
   { 
     name: "Robert Smith", 
@@ -131,18 +145,18 @@ const allDrivers = [
     trend: "stable", 
     improvement: "0", 
     isOutlier: false,
-    region: "South",
+    group: "Group 2",
+    hardBraking: 85,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 90,
+    speeding: 82,
+    laneDeparture: 88,
+    closeFollowing: 80,
+    distractedDriving: 100,
     totalEvents: 9,
     criticalEvents: 2,
-    lastEvent: "3 days ago",
-    performanceHistory: [
-      { month: "Jan", score: 85 },
-      { month: "Feb", score: 85 },
-      { month: "Mar", score: 86 },
-      { month: "Apr", score: 85 },
-      { month: "May", score: 85 },
-      { month: "Jun", score: 85 },
-    ]
+    lastEvent: "3 days ago"
   },
   { 
     name: "Amanda White", 
@@ -150,18 +164,18 @@ const allDrivers = [
     trend: "up", 
     improvement: "+1", 
     isOutlier: false,
-    region: "East",
+    group: "Group 3",
+    hardBraking: 80,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 100,
+    speeding: 85,
+    laneDeparture: 85,
+    closeFollowing: 82,
+    distractedDriving: 100,
     totalEvents: 5,
     criticalEvents: 0,
-    lastEvent: "2 weeks ago",
-    performanceHistory: [
-      { month: "Jan", score: 82 },
-      { month: "Feb", score: 83 },
-      { month: "Mar", score: 83 },
-      { month: "Apr", score: 84 },
-      { month: "May", score: 84 },
-      { month: "Jun", score: 84 },
-    ]
+    lastEvent: "2 weeks ago"
   },
   { 
     name: "Thomas Brown", 
@@ -169,18 +183,18 @@ const allDrivers = [
     trend: "down", 
     improvement: "-2", 
     isOutlier: false,
-    region: "West",
+    group: "Group 4",
+    hardBraking: 78,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 95,
+    speeding: 80,
+    laneDeparture: 85,
+    closeFollowing: 80,
+    distractedDriving: 100,
     totalEvents: 10,
     criticalEvents: 1,
-    lastEvent: "1 week ago",
-    performanceHistory: [
-      { month: "Jan", score: 85 },
-      { month: "Feb", score: 84 },
-      { month: "Mar", score: 83 },
-      { month: "Apr", score: 83 },
-      { month: "May", score: 84 },
-      { month: "Jun", score: 83 },
-    ]
+    lastEvent: "1 week ago"
   },
   { 
     name: "Jessica Garcia", 
@@ -188,18 +202,18 @@ const allDrivers = [
     trend: "up", 
     improvement: "+3", 
     isOutlier: false,
-    region: "Central",
+    group: "Group 5",
+    hardBraking: 82,
+    stopSignViolation: 100,
+    seatbeltViolation: 100,
+    cellPhoneViolation: 90,
+    speeding: 75,
+    laneDeparture: 88,
+    closeFollowing: 85,
+    distractedDriving: 100,
     totalEvents: 7,
     criticalEvents: 0,
-    lastEvent: "3 weeks ago",
-    performanceHistory: [
-      { month: "Jan", score: 78 },
-      { month: "Feb", score: 79 },
-      { month: "Mar", score: 80 },
-      { month: "Apr", score: 81 },
-      { month: "May", score: 82 },
-      { month: "Jun", score: 82 },
-    ]
+    lastEvent: "3 weeks ago"
   },
   { 
     name: "John Doe", 
@@ -207,18 +221,18 @@ const allDrivers = [
     trend: "down", 
     regression: "-8", 
     isOutlier: true,
-    region: "North",
+    group: "Group 1",
+    hardBraking: 30,
+    stopSignViolation: 60,
+    seatbeltViolation: 80,
+    cellPhoneViolation: 20,
+    speeding: 40,
+    laneDeparture: 35,
+    closeFollowing: 25,
+    distractedDriving: 15,
     totalEvents: 15,
     criticalEvents: 3,
-    lastEvent: "2 hours ago",
-    performanceHistory: [
-      { month: "Jan", score: 65 },
-      { month: "Feb", score: 62 },
-      { month: "Mar", score: 58 },
-      { month: "Apr", score: 52 },
-      { month: "May", score: 48 },
-      { month: "Jun", score: 45 },
-    ]
+    lastEvent: "2 hours ago"
   },
   { 
     name: "Lisa Brown", 
@@ -226,42 +240,52 @@ const allDrivers = [
     trend: "down", 
     regression: "-5", 
     isOutlier: true,
-    region: "South",
+    group: "Group 2",
+    hardBraking: 45,
+    stopSignViolation: 70,
+    seatbeltViolation: 85,
+    cellPhoneViolation: 35,
+    speeding: 50,
+    laneDeparture: 40,
+    closeFollowing: 35,
+    distractedDriving: 25,
     totalEvents: 12,
     criticalEvents: 2,
-    lastEvent: "1 day ago",
-    performanceHistory: [
-      { month: "Jan", score: 70 },
-      { month: "Feb", score: 68 },
-      { month: "Mar", score: 65 },
-      { month: "Apr", score: 60 },
-      { month: "May", score: 55 },
-      { month: "Jun", score: 52 },
-    ]
+    lastEvent: "1 day ago"
   },
 ]
 
 export default function DriverScoreboardPage() {
   const router = useRouter()
-  const [filter, setFilter] = useState("all") // all, top, bottom, outliers
-  const [selectedRegion, setSelectedRegion] = useState("all")
+  const [filter, setFilter] = useState("worst") // worst, best, outliers, all
+  const [selectedGroup, setSelectedGroup] = useState("all")
+  const [selectedTimePeriod, setSelectedTimePeriod] = useState("7d") // 24h, 7d, 30d, 90d, 1y
+  const [searchQuery, setSearchQuery] = useState("") // Search query for drivers
 
   const getFilteredDrivers = () => {
     let filtered = allDrivers
     
-    if (filter === "top") {
-      filtered = filtered.filter(driver => driver.score >= 85)
-    } else if (filter === "bottom") {
-      filtered = filtered.filter(driver => driver.score < 70)
-    } else if (filter === "outliers") {
-      filtered = filtered.filter(driver => driver.isOutlier)
+    // Apply search filter first
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(driver => 
+        driver.name.toLowerCase().includes(searchQuery.toLowerCase())
+      )
     }
     
-    if (selectedRegion !== "all") {
-      filtered = filtered.filter(driver => driver.region === selectedRegion)
+    // Apply group filter
+    if (selectedGroup !== "all") {
+      filtered = filtered.filter(driver => driver.group === selectedGroup)
     }
     
-    return filtered.sort((a, b) => b.score - a.score)
+    // Apply sorting
+    if (filter === "best") {
+      filtered = filtered.sort((a, b) => b.score - a.score)
+    } else {
+      // Default to worst first
+      filtered = filtered.sort((a, b) => a.score - b.score)
+    }
+    
+    return filtered
   }
 
   const filteredDrivers = getFilteredDrivers()
@@ -269,13 +293,28 @@ export default function DriverScoreboardPage() {
   const needsCoaching = allDrivers.filter(d => d.score < 70).length
   const criticalDrivers = allDrivers.filter(d => d.criticalEvents > 0).length
 
+  // Function to get score color based on value
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return "text-green-600"
+    if (score >= 80) return "text-blue-600"
+    if (score >= 70) return "text-yellow-600"
+    return "text-red-600"
+  }
+
+  // Function to get score background color based on value
+  const getScoreBgColor = (score: number) => {
+    if (score >= 90) return "bg-green-50 text-green-700 border-green-200"
+    if (score >= 70) return "bg-yellow-50 text-yellow-700 border-yellow-200"
+    return "bg-red-50 text-red-700 border-red-200"
+  }
+
   return (
     <div className="p-6 bg-slate-50 min-h-screen">
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-slate-900 mb-2">Driver Scoreboard</h1>
-            <p className="text-slate-600">Comprehensive driver performance rankings and trends</p>
+            <p className="text-slate-600">Comprehensive driver performance rankings with contributing factors</p>
           </div>
           <Button 
             variant="outline" 
@@ -288,69 +327,13 @@ export default function DriverScoreboardPage() {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Top Performers</p>
-                <p className="text-2xl font-bold text-green-700">{topPerformers}</p>
-              </div>
-              <div className="p-2 bg-green-50 rounded-lg">
-                <Award className="h-5 w-5 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Needs Coaching</p>
-                <p className="text-2xl font-bold text-red-700">{needsCoaching}</p>
-              </div>
-              <div className="p-2 bg-red-50 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-red-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Critical Events</p>
-                <p className="text-2xl font-bold text-orange-700">{criticalDrivers}</p>
-              </div>
-              <div className="p-2 bg-orange-50 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-orange-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Avg Score</p>
-                <p className="text-2xl font-bold text-blue-700">78.2</p>
-              </div>
-              <div className="p-2 bg-blue-50 rounded-lg">
-                <BarChart3 className="h-5 w-5 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
       {/* Filters */}
       <Card className="mb-6 border border-slate-200 shadow-sm">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+            {/* Filter Section Header */}
             <div className="flex items-center space-x-2">
               <div className="p-2 bg-slate-100 rounded-lg">
                 <Filter className="h-4 w-4 text-slate-600" />
@@ -359,34 +342,82 @@ export default function DriverScoreboardPage() {
             </div>
             
             <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-6">
+              {/* Sort Filter */}
               <div className="flex items-center space-x-3">
-                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Category:</label>
-                <Select value={filter} onValueChange={setFilter}>
-                  <SelectTrigger className="w-40 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
-                    <SelectValue />
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Sort by score:</label>
+                <button
+                  onClick={() => setFilter(filter === "worst" ? "best" : "worst")}
+                  className="p-2 hover:bg-slate-100 rounded-md transition-colors duration-200"
+                >
+                  {filter === "worst" ? (
+                    <TrendingDown className="h-5 w-5 text-red-600" />
+                  ) : (
+                    <TrendingUp className="h-5 w-5 text-green-600" />
+                  )}
+                </button>
+
+              </div>
+
+              {/* Search Filter */}
+              <div className="flex items-center space-x-3">
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Search:</label>
+                <div className="relative w-48">
+                  <input
+                    type="text"
+                    placeholder="Search drivers..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-3 pr-10 py-2 h-9 border border-slate-300 rounded-md text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </div>
+                {searchQuery && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.push(`/driver/${searchQuery.toLowerCase().replace(' ', '-')}`)}
+                    className="h-9 px-3 bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100 hover:border-blue-400"
+                  >
+                    View Profile
+                  </Button>
+                )}
+              </div>
+
+              {/* Time Period Filter - Same as dashboard for consistency */}
+              <div className="flex items-center space-x-3">
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Time Period:</label>
+                <Select value={selectedTimePeriod} onValueChange={setSelectedTimePeriod}>
+                  <SelectTrigger className="w-32 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
+                    <SelectValue placeholder="Select time period" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Drivers</SelectItem>
-                    <SelectItem value="top">Top Performers</SelectItem>
-                    <SelectItem value="bottom">Needs Coaching</SelectItem>
-                    <SelectItem value="outliers">Outliers</SelectItem>
+                    <SelectItem value="24h">Last 24h</SelectItem>
+                    <SelectItem value="7d">Last 7 days</SelectItem>
+                    <SelectItem value="30d">Last 30 days</SelectItem>
+                    <SelectItem value="90d">Last 90 days</SelectItem>
+                    <SelectItem value="1y">Last year</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
+              {/* Group Filter */}
               <div className="flex items-center space-x-3">
-                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Region:</label>
-                <Select value={selectedRegion} onValueChange={setSelectedRegion}>
+                <label className="text-sm font-medium text-slate-700 whitespace-nowrap">Group:</label>
+                <Select value={selectedGroup} onValueChange={setSelectedGroup}>
                   <SelectTrigger className="w-40 h-9 bg-white text-slate-900 border-slate-300 hover:bg-slate-50">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Regions</SelectItem>
-                    <SelectItem value="North">North</SelectItem>
-                    <SelectItem value="South">South</SelectItem>
-                    <SelectItem value="East">East</SelectItem>
-                    <SelectItem value="West">West</SelectItem>
-                    <SelectItem value="Central">Central</SelectItem>
+                    <SelectItem value="all">All Groups</SelectItem>
+                    <SelectItem value="Group 1">Group 1</SelectItem>
+                    <SelectItem value="Group 2">Group 2</SelectItem>
+                    <SelectItem value="Group 3">Group 3</SelectItem>
+                    <SelectItem value="Group 4">Group 4</SelectItem>
+                    <SelectItem value="Group 5">Group 5</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -395,132 +426,160 @@ export default function DriverScoreboardPage() {
         </CardContent>
       </Card>
 
-      {/* Driver Rankings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredDrivers.map((driver, index) => (
-          <Card key={driver.name} className="border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
-                    <span className="text-sm font-bold text-slate-600">#{index + 1}</span>
+
+
+      {/* Driver Scoreboard - Single Card with Fixed Headers */}
+      <Card className="border border-slate-200 shadow-sm">
+        <CardContent className="p-0">
+          {/* Fixed Headers */}
+          <div className="sticky top-0 bg-white border-b border-slate-200 z-10">
+            <div className="flex items-center p-4 bg-slate-50">
+              {/* Driver Info Header */}
+              <div className="flex items-center space-x-6 w-80">
+                <div className="w-16 text-center">
+                  <span className="text-sm font-medium text-slate-700">Rank</span>
+                </div>
+                <div className="flex-1">
+                  <span className="text-sm font-medium text-slate-700">Driver</span>
+                </div>
+              </div>
+
+              {/* Overall Score Header */}
+              <div className="w-24 text-center">
+                <span className="text-sm font-medium text-slate-700">Overall</span>
+              </div>
+
+              {/* Event Type Headers */}
+              <div className="flex items-center space-x-4 flex-1">
+                {eventTypes.map((event) => (
+                  <div key={event.key} className="flex flex-col items-center space-y-2 w-24">
+                    <div className="p-2 rounded-lg bg-slate-100">
+                      <event.icon className={`h-4 w-4 ${event.color}`} />
+                    </div>
+                    <span className="text-xs text-slate-600 text-center leading-tight">
+                      {event.label}
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{driver.name}</h3>
-                    <p className="text-sm text-slate-500">{driver.region} Region</p>
+                ))}
+              </div>
+
+              {/* Action Header */}
+              <div className="w-24 text-center">
+                <span className="text-sm font-medium text-slate-700">Action</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Driver Rows */}
+          <div className="max-h-96 overflow-y-auto">
+            {filteredDrivers.map((driver, index) => (
+              <div 
+                key={driver.name} 
+                className={`flex items-center p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors duration-200 ${
+                  index % 2 === 0 ? 'bg-white' : 'bg-slate-50'
+                }`}
+              >
+                {/* Driver Info */}
+                <div className="flex items-center space-x-6 w-80">
+                  <div className="w-16 text-center">
+                    <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mx-auto">
+                      <span className="text-sm font-bold text-slate-700">#{index + 1}</span>
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2">
+                      <h3 className="font-medium text-slate-900">{driver.name}</h3>
+                      {driver.isOutlier && (
+                        <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 bg-orange-50 px-1 py-0.5">
+                          Outlier
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-500">{driver.group}</span>
                   </div>
                 </div>
-                <div className="flex items-center space-x-2">
+
+                {/* Overall Score */}
+                <div className="w-24 text-center">
                   <Badge 
-                    variant={driver.score >= 85 ? "default" : driver.score >= 70 ? "secondary" : "destructive"}
-                    className={`text-xs px-2 py-1 font-medium ${
-                      driver.score >= 85 ? "bg-green-100 text-green-700 border-green-200" :
-                      driver.score >= 70 ? "bg-blue-100 text-blue-700 border-blue-200" : "bg-red-100 text-red-700 border-red-200"
-                    }`}
+                    variant="outline"
+                    className={`text-lg px-3 py-1 font-bold border-2 ${getScoreBgColor(driver.score)}`}
                   >
                     {driver.score}
                   </Badge>
-                  {driver.isOutlier && (
-                    <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 bg-orange-50 px-2 py-1 font-medium">
-                      Outlier
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <div className="space-y-4">
-                {/* Performance Trend */}
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-600">Trend:</span>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-16 h-8">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={driver.performanceHistory.slice(-4)}>
-                          <Line 
-                            type="monotone" 
-                            dataKey="score" 
-                            stroke={driver.trend === "up" ? "#16a34a" : driver.trend === "down" ? "#dc2626" : "#64748b"} 
-                            strokeWidth={1.5}
-                            dot={false}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
-                    <span className={`text-sm font-medium ${
-                      driver.trend === "up" ? "text-green-600" : 
-                      driver.trend === "down" ? "text-red-600" : "text-slate-600"
-                    }`}>
-                      {driver.improvement || driver.regression || "0"}
-                    </span>
-                  </div>
                 </div>
 
-                {/* Event Summary */}
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <p className="text-xs text-slate-500">Total Events</p>
-                    <p className="text-sm font-semibold text-slate-900">{driver.totalEvents}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500">Critical</p>
-                    <p className="text-sm font-semibold text-red-600">{driver.criticalEvents}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-500">Last Event</p>
-                    <p className="text-sm font-semibold text-slate-900">{driver.lastEvent}</p>
-                  </div>
-                </div>
+                {/* Event Scores */}
+                <div className="flex items-center space-x-4 flex-1">
+                  {eventTypes.map((event) => {
+                    const score = driver[event.key as keyof typeof driver] as number
+                    
+                    return (
+                      <div key={event.key} className="w-24 text-center">
+                        <Badge 
+                          variant="outline"
+                          className={`text-sm px-2 py-1 font-medium border ${
+                            score >= 90 ? "bg-green-50 text-green-700 border-green-300" :
+                            score >= 70 ? "bg-yellow-50 text-yellow-700 border-yellow-300" :
+                            "bg-red-50 text-red-700 border-red-300"
+                          }`}
+                        >
+                          {score}
+                        </Badge>
 
-                {/* Performance Chart */}
-                <div className="h-24">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={driver.performanceHistory}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="month" stroke="#64748b" fontSize={10} />
-                      <YAxis stroke="#64748b" fontSize={10} domain={[0, 100]} />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'white', 
-                          border: '1px solid #e2e8f0',
-                          borderRadius: '8px'
-                        }}
-                      />
-                      <Line 
-                        type="monotone" 
-                        dataKey="score" 
-                        stroke={driver.score >= 85 ? "#16a34a" : driver.score >= 70 ? "#2563eb" : "#dc2626"} 
-                        strokeWidth={2}
-                        dot={{ fill: driver.score >= 85 ? "#16a34a" : driver.score >= 70 ? "#2563eb" : "#dc2626" }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                      </div>
+                    )
+                  })}
                 </div>
 
                 {/* Action Button */}
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full border-slate-300 text-slate-700 hover:bg-slate-50 hover:border-slate-400"
-                  onClick={() => router.push(`/driver/${driver.name.toLowerCase().replace(' ', '-')}`)}
-                >
-                  View Details <ChevronRight className="h-4 w-4 ml-2" />
-                </Button>
+                <div className="w-24 text-center">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-300"
+                    onClick={() => router.push(`/driver/${driver.name.toLowerCase().replace(' ', '-')}`)}
+                  >
+                    View <ChevronRight className="h-3 w-3 ml-1" />
+                  </Button>
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            ))}
+          </div>
 
-      {filteredDrivers.length === 0 && (
-        <Card className="border border-slate-200 shadow-sm">
-          <CardContent className="p-8 text-center">
-            <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-slate-900 mb-2">No drivers found</h3>
-            <p className="text-slate-600">Try adjusting your filters to see more results.</p>
-          </CardContent>
-        </Card>
-      )}
+          {filteredDrivers.length === 0 && (
+            <div className="p-8 text-center">
+              <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-slate-900 mb-2">No drivers found</h3>
+              <p className="text-slate-600">Try adjusting your filters to see more results.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Legend */}
+      <Card className="mt-6 border border-slate-200 shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex flex-wrap items-center space-x-6 text-sm">
+            <div className="flex items-center space-x-2">
+              <span className="font-medium text-slate-700">Score Legend:</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+              <span className="text-slate-600">90-100 (Excellent)</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+              <span className="text-slate-600">70-89 (Fair)</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+              <span className="text-slate-600">Below 70 (Needs Improvement)</span>
+            </div>
+
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 } 

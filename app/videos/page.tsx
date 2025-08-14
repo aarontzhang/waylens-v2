@@ -68,7 +68,7 @@ const videoEvents = [
     event: "Collision",
     time: "02:10 PM",
     date: "Yesterday",
-    severity: "critical",
+    severity: "high",
     duration: "2:15",
     location: "I-95, Exit 23",
   },
@@ -123,12 +123,21 @@ export default function VideosPage() {
   }
 
   const getFilteredEvents = () => {
-    if (filter === "all") return videoEvents
-    return videoEvents.filter(event => event.severity === filter)
+    let filteredEvents = videoEvents
+    if (filter !== "all") {
+      filteredEvents = videoEvents.filter(event => event.severity === filter)
+    }
+    
+    // Sort by priority: high first, then medium, then low
+    return filteredEvents.sort((a, b) => {
+      const priorityOrder = { high: 3, medium: 2, low: 1 }
+      return priorityOrder[b.severity as keyof typeof priorityOrder] - priorityOrder[a.severity as keyof typeof priorityOrder]
+    })
   }
 
-  const criticalCount = videoEvents.filter(e => e.severity === "critical").length
   const highCount = videoEvents.filter(e => e.severity === "high").length
+  const mediumCount = videoEvents.filter(e => e.severity === "medium").length
+  const lowCount = videoEvents.filter(e => e.severity === "low").length
   const totalCount = videoEvents.length
 
   return (
@@ -169,7 +178,6 @@ export default function VideosPage() {
                 <div className="flex space-x-2">
                   {[
                     { key: "all", label: "All" },
-                    { key: "critical", label: "Critical" },
                     { key: "high", label: "High" },
                     { key: "medium", label: "Medium" },
                     { key: "low", label: "Low" }
@@ -208,22 +216,16 @@ export default function VideosPage() {
                     <Play className="h-8 w-8 text-white opacity-80 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
                     <div className="absolute top-2 right-2">
                       <Badge
-                        variant={
-                          video.severity === "critical" ? "destructive" :
-                          video.severity === "high" ? "default" :
-                          video.severity === "medium" ? "secondary" : "secondary"
-                        }
-                        className={`text-xs px-2 py-1 font-medium ${
-                          video.severity === "critical"
-                            ? "bg-red-600 text-white border-red-600"
-                            : video.severity === "high"
-                              ? "bg-orange-600 text-white border-orange-600"
-                              : video.severity === "medium"
-                                ? "bg-blue-600 text-white border-blue-600"
-                                : "bg-slate-600 text-white border-slate-600"
+                        variant="outline"
+                        className={`text-xs px-2 py-1 font-medium border-2 ${
+                          video.severity === "high"
+                            ? "bg-red-50 text-red-700 border-red-300"
+                            : video.severity === "medium"
+                              ? "bg-yellow-50 text-yellow-700 border-yellow-300"
+                              : "bg-green-50 text-green-700 border-green-300"
                         }`}
                       >
-                        {video.event}
+                        {video.severity === "high" ? "High" : video.severity === "medium" ? "Medium" : "Low"}
                       </Badge>
                     </div>
                     <div className="absolute bottom-2 left-2">
@@ -279,16 +281,23 @@ export default function VideosPage() {
                   <div className="flex items-center justify-between p-3 border border-red-200 bg-red-50/30 rounded-lg">
                     <div className="flex items-center space-x-2">
                       <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                      <span className="text-sm font-medium text-slate-900">Critical</span>
-                    </div>
-                    <Badge variant="destructive" className="text-xs px-2 py-1 font-medium text-white bg-red-600 border-red-600">{criticalCount}</Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-3 border border-orange-200 bg-orange-50/30 rounded-lg">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
                       <span className="text-sm font-medium text-slate-900">High Priority</span>
                     </div>
-                    <Badge variant="default" className="text-xs px-2 py-1 font-medium text-white bg-orange-600 border-orange-600">{highCount}</Badge>
+                    <Badge variant="outline" className="text-xs px-2 py-1 font-medium text-red-700 bg-red-50 border-red-300">{highCount}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 border border-yellow-200 bg-yellow-50/30 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-slate-900">Medium Priority</span>
+                    </div>
+                    <Badge variant="outline" className="text-xs px-2 py-1 font-medium text-yellow-700 bg-yellow-50 border-yellow-300">{mediumCount}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between p-3 border border-green-200 bg-green-50/30 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                      <span className="text-sm font-medium text-slate-900">Low Priority</span>
+                    </div>
+                    <Badge variant="outline" className="text-xs px-2 py-1 font-medium text-green-700 bg-green-50 border-green-300">{lowCount}</Badge>
                   </div>
                   <div className="flex items-center justify-between p-3 border border-slate-200 bg-white rounded-lg">
                     <div className="flex items-center space-x-2">
@@ -325,14 +334,14 @@ export default function VideosPage() {
               </div>
 
               {/* Summary Alert */}
-              {(criticalCount > 0 || highCount > 0) && (
+              {highCount > 0 && (
                 <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
                   <div className="flex items-center space-x-3">
                     <div className="p-1.5 bg-amber-100 rounded-md">
                       <AlertTriangle className="h-4 w-4 text-amber-600" />
                     </div>
                     <span className="text-sm font-medium text-amber-800">
-                      {criticalCount} critical, {highCount} high-priority events require review
+                      {highCount} high-priority events require immediate review
                     </span>
                   </div>
                 </div>
