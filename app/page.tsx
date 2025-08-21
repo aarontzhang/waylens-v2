@@ -1154,18 +1154,7 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-            {highPriorityEvents > 0 && (
-              <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="p-1.5 bg-amber-100 rounded-md">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  </div>
-                  <span className="text-sm font-medium text-amber-800">
-                    {highPriorityEvents} high-priority events require immediate attention
-                  </span>
-                </div>
-              </div>
-            )}
+
           </CardContent>
         </Card>
 
