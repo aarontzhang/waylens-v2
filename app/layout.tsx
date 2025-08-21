@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { Navigation } from "@/components/navigation"
-import { HighPriorityBanner } from "@/components/high-priority-banner"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -23,7 +22,6 @@ export default function RootLayout({
       <body className={inter.className}>
         <div className="min-h-screen bg-gray-100">
           <Navigation />
-          <HighPriorityBanner />
           <main className="flex-1">{children}</main>
         </div>
       </body>

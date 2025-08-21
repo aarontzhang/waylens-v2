@@ -970,7 +970,7 @@ export default function Dashboard() {
           <CardContent className="pt-0">
             <div className="space-y-5">
               {/* Top Performers - Highlight outliers */}
-              <div>
+              <div className="border border-slate-100 rounded-lg p-4 bg-slate-50/30">
                 <h3 className="font-medium text-slate-900 mb-3 flex items-center text-base">
                   <div className="p-1.5 bg-slate-100 rounded-md mr-2">
                     <Award className="h-4 w-4 text-slate-600" />
@@ -1005,7 +1005,7 @@ export default function Dashboard() {
               </div>
 
               {/* Bottom Performers - Highlight outliers */}
-              <div>
+              <div className="border border-slate-100 rounded-lg p-4 bg-slate-50/30">
                 <h3 className="font-medium text-slate-900 mb-3 flex items-center text-base">
                   <div className="p-1.5 bg-slate-100 rounded-md mr-2">
                     <AlertCircle className="h-4 w-4 text-slate-600" />
@@ -1017,7 +1017,7 @@ export default function Dashboard() {
                     <div 
                       key={driver.name} 
                       className={`flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-all duration-200 ${
-                        driver.isOutlier ? 'bg-red-50/20' : 'border-slate-200 bg-white'
+                        driver.isOutlier ? 'bg-red-50/30' : 'border-slate-200 bg-white'
                       }`}
                       onClick={() => router.push(`/driver/${driver.name.toLowerCase().replace(' ', '-')}`)}
                     >
